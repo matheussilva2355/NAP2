@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAP 02 - Projeto Web</title>
+    <!-- Importando o Vue.js 3 via CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { background-color: #007BFF; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #0056b3; }
+        ul { list-style-type: none; padding: 0; }
+        li { background: #e9ecef; margin-top: 10px; padding: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-del { background-color: #dc3545; width: auto; padding: 5px 10px; }
+        .btn-del:hover { background-color: #a71d2a; }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container">
+        <h2>NAP 02 - Projeto Web (Frontend + Backend)</h2>
+
+        <!-- Formulário de Cadastro / Edição -->
+        <form @submit.prevent="salvarItem">
+            <input type="text" v-model="form.nome" placeholder="Nome do Item" required>
+            <input type="text" v-model="form.descricao" placeholder="Descrição" required>
+            <button type="submit">{{ editandoId ? 'Atualizar' : 'Cadastrar' }}</button>
+        </form>
+
+        <hr>
+
+        <h3>Lista de Itens (GET)</h3>
+        <ul>
+            <li v-for="item in itens" :key="item.id">
+                <div>
+                    <strong>{{ item.nome }}</strong> - {{ item.descricao }}
+                </div>
+                <div>
+                    <button @click="carregarParaEditar(item)" style="background-color: #ffc107; color: black; width: auto; padding: 5px 10px; margin-right: 5px;">Editar</button>
+                    <button class="btn-del" @click="deletarItem(item.id)">Excluir</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const API_URL = 'http://localhost:3000/api/itens';
+                const itens = ref([]);
+                const form = ref({ nome: '', descricao: '' });
+                const editandoId = ref(null);
+
+                // GET: Buscar itens do Backend
+                const buscarItens = async () => {
+                    try {
+                        const resposta = await fetch(API_URL);
+                        itens.value = await resposta.json();
+                    } catch (erro) {
+                        console.error('Erro ao buscar itens:', erro);
+                    }
+                };
+
+                // POST (Criar) ou PUT (Atualizar)
+                const salvarItem = async () => {
+                    if (editandoId.value) {
+                        // PUT
+                        await fetch(`${API_URL}/${editandoId.value}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(form.value)
+                        });
+                        editandoId.value = null;
+                    } else {
+                        // POST
+                        await fetch(API_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(form.value)
+                        });
+                    }
+                    form.value = { nome: '', descricao: '' };
+                    buscarItens();
+                };
+
+                // Preencher formulário para edição
+                const carregarParaEditar = (item) => {
+                    form.value = { nome: item.nome, descricao: item.descricao };
+                    editandoId.value = item.id;
+                };
+
+                // DELETE: Remover item
+                const deletarItem = async (id) => {
+                    if (confirm('Deseja realmente excluir este item?')) {
+                        await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                        buscarItens();
+                    }
+                };
+
+                // Executar a busca ao carregar a página
+                onMounted(buscarItens);
+
+                return {
+                    itens,
+                    form,
+                    editandoId,
+                    salvarItem,
+                    carregarParaEditar,
+                    deletarItem
+                };
+            }
+        }).mount('#app');
+    </script>
+
+</body>
+</html>
