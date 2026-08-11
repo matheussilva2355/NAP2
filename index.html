@@ -3,19 +3,169 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NAP 02 - Projeto Web</title>
+    <title>NAP 02 - Projeto Web | Brasil Theme</title>
     <!-- Importando o Vue.js 3 via CDN -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
-        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        input, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
-        button { background-color: #007BFF; color: white; border: none; cursor: pointer; border-radius: 4px; }
-        button:hover { background-color: #0056b3; }
-        ul { list-style-type: none; padding: 0; }
-        li { background: #e9ecef; margin-top: 10px; padding: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-del { background-color: #dc3545; width: auto; padding: 5px 10px; }
-        .btn-del:hover { background-color: #a71d2a; }
+        :root {
+            --verde-brasil: #009c3b;
+            --amarelo-brasil: #ffdf00;
+            --azul-brasil: #002776;
+            --verde-escuro: #00722b;
+            --amarelo-escuro: #d4bc00;
+            --azul-escuro: #001a4e;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 40px 20px; 
+            /* Fundo com gradiente estilizado nas cores da bandeira do Brasil */
+            background: linear-gradient(135deg, var(--verde-brasil) 0%, var(--azul-brasil) 100%);
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container { 
+            max-width: 650px; 
+            margin: auto; 
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            border-top: 6px solid var(--amarelo-brasil);
+        }
+
+        h2 {
+            color: var(--azul-brasil);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+        }
+
+        h3 {
+            color: var(--verde-escuro);
+            font-size: 1.2rem;
+            margin-top: 25px;
+        }
+
+        form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        input { 
+            padding: 12px; 
+            margin: 8px 0; 
+            width: 100%; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--azul-brasil);
+            box-shadow: 0 0 5px rgba(0, 39, 118, 0.3);
+        }
+
+        button { 
+            padding: 12px; 
+            margin: 8px 0; 
+            width: 100%; 
+            box-sizing: border-box;
+            background-color: var(--verde-brasil); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover { 
+            background-color: var(--verde-escuro); 
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: #ddd;
+            margin: 25px 0;
+        }
+
+        ul { 
+            list-style-type: none; 
+            padding: 0; 
+        }
+
+        li { 
+            background: #fff; 
+            border-left: 5px solid var(--azul-brasil);
+            margin-top: 12px; 
+            padding: 15px; 
+            border-radius: 6px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: transform 0.2s;
+        }
+
+        li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .item-info {
+            word-break: break-all;
+            padding-right: 10px;
+        }
+
+        .item-info strong {
+            color: var(--azul-brasil);
+            font-size: 1.1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-edit { 
+            background-color: var(--amarelo-brasil); 
+            color: #000; 
+            width: auto; 
+            padding: 8px 14px; 
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .btn-edit:hover { 
+            background-color: var(--amarelo-escuro); 
+        }
+
+        .btn-del { 
+            background-color: #dc3545; 
+            color: white;
+            width: auto; 
+            padding: 8px 14px; 
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .btn-del:hover { 
+            background-color: #a71d2a; 
+        }
     </style>
 </head>
 <body>
@@ -27,19 +177,20 @@
         <form @submit.prevent="salvarItem">
             <input type="text" v-model="form.nome" placeholder="Nome do Item" required>
             <input type="text" v-model="form.descricao" placeholder="Descrição" required>
-            <button type="submit">{{ editandoId ? 'Atualizar' : 'Cadastrar' }}</button>
+            <button type="submit">{{ editandoId ? 'Atualizar Item' : 'Cadastrar Item' }}</button>
         </form>
 
         <hr>
 
-        <h3>Lista de Itens (GET)</h3>
+        <h3>Lista de Itens Cadastrados</h3>
         <ul>
             <li v-for="item in itens" :key="item.id">
-                <div>
-                    <strong>{{ item.nome }}</strong> - {{ item.descricao }}
+                <div class="item-info">
+                    <strong>{{ item.nome }}</strong><br>
+                    <span style="color: #666;">{{ item.descricao }}</span>
                 </div>
-                <div>
-                    <button @click="carregarParaEditar(item)" style="background-color: #ffc107; color: black; width: auto; padding: 5px 10px; margin-right: 5px;">Editar</button>
+                <div class="actions">
+                    <button class="btn-edit" @click="carregarParaEditar(item)">Editar</button>
                     <button class="btn-del" @click="deletarItem(item.id)">Excluir</button>
                 </div>
             </li>
